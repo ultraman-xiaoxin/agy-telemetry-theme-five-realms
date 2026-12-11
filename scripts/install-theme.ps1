@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿﻿$ErrorActionPreference = 'Stop'
 $SourceRoot = Split-Path -Parent $PSScriptRoot
 $TargetDir = Join-Path $env:USERPROFILE ".gemini\antigravity\plugin_data\agy-telemetry-monitor\themes\five-realms"
 
