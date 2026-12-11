@@ -1,0 +1,83 @@
+{
+  "art": [
+    {
+      "index": 0,
+      "file": "assets/art-0.webp",
+      "mime": "image/webp",
+      "size": 98190
+    },
+    {
+      "index": 1,
+      "file": "assets/art-1.webp",
+      "mime": "image/webp",
+      "size": 164092
+    },
+    {
+      "index": 2,
+      "file": "assets/art-2.webp",
+      "mime": "image/webp",
+      "size": 129844
+    },
+    {
+      "index": 3,
+      "file": "assets/art-3.webp",
+      "mime": "image/webp",
+      "size": 178506
+    },
+    {
+      "index": 4,
+      "file": "assets/art-4.webp",
+      "mime": "image/webp",
+      "size": 105120
+    }
+  ],
+  "sidebarArt": {
+    "1": {
+      "file": "assets/sidebar-art-1.webp",
+      "mime": "image/webp",
+      "size": 268900
+    },
+    "2": {
+      "file": "assets/sidebar-art-2.webp",
+      "mime": "image/webp",
+      "size": 216942
+    },
+    "3": {
+      "file": "assets/sidebar-art-3.webp",
+      "mime": "image/webp",
+      "size": 1508684
+    }
+  },
+  "videos": {
+    "0": {
+      "id": "ca-tea-video-data",
+      "file": "assets/video-0.webm",
+      "mime": "video/webm",
+      "size": 7360631
+    },
+    "1": {
+      "id": "ca-nocturne-video-data",
+      "file": "assets/video-1.webm",
+      "mime": "video/webm",
+      "size": 12988886
+    },
+    "2": {
+      "id": "ca-tidal-video-data",
+      "file": "assets/video-2.webm",
+      "mime": "video/webm",
+      "size": 8245376
+    },
+    "3": {
+      "id": "ca-moon-video-data",
+      "file": "assets/video-3.webm",
+      "mime": "video/webm",
+      "size": 19662811
+    },
+    "4": {
+      "id": "ca-silver-video-data",
+      "file": "assets/video-4.webm",
+      "mime": "video/webm",
+      "size": 11496983
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "five-realms",
+  "name": "五境观测录",
+  "description": "五境立绘与宽屏动态背景主题包（独立可选安装，支持懒加载媒体与一键切换回默认主题）",
+  "version": "1.0.0",
+  "author": "sphnix-lab",
+  "repoUrl": "https://github.com/ultraman-xiaoxin/agy-telemetry-theme-five-realms",
+  "installHint": "git clone https://github.com/ultraman-xiaoxin/agy-telemetry-theme-five-realms.git && cd agy-telemetry-theme-five-realms && .\\scripts\\install-theme.ps1",
+  "transitionBg": "#1c1917",
+  "transitionAccent": "#c08457"
+}

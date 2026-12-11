@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>AGY · 五境观测录</title>
+<script src="/preload.js"></script><link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      try {
+        var raw = sessionStorage.getItem('agy_tm_skin_transition');
+        if (!raw) return;
+        var info = JSON.parse(raw);
+        if (!info || Date.now() - Number(info.ts || 0) > 5000) {
+          sessionStorage.removeItem('agy_tm_skin_transition');
+          return;
+        }
+        var docEl = document.documentElement;
+        docEl.dataset.skinEntering = '1';
+        if (info.fromBg) docEl.style.setProperty('--skin-veil-from', String(info.fromBg));
+        if (info.toBg) docEl.style.setProperty('--skin-veil-to', String(info.toBg));
+        if (info.toAccent) docEl.style.setProperty('--skin-veil-accent', String(info.toAccent));
+      } catch (_e) {}
+    })();
+  </script></head>
+<body><div id="agy-character-atlas">
+
+  <div class="ca-product" data-scene="0" aria-label="五位角色的监测面板设计预览">
+    <header class="ca-top"><div class="ca-brand"><span class="ca-wordmark">AGY</span><span class="ca-brand-divider"></span><span class="ca-brand-label">五境观测录</span></div><nav class="ca-nav" aria-label="五个角色页面"><button type="button" data-scene-go="0" aria-pressed="true"><span>01</span>总览</button><button type="button" data-scene-go="1" aria-pressed="false"><span>02</span>调用</button><button type="button" data-scene-go="2" aria-pressed="false"><span>03</span>热力图</button><button type="button" data-scene-go="3" aria-pressed="false"><span>04</span>费用</button><button type="button" data-scene-go="4" aria-pressed="false"><span>05</span>代理</button></nav><div class="ca-top-note"><span class="ca-demo-note">示例数据 · 高清背景</span><button class="ca-action ca-ambient-toggle" type="button" aria-label="背景动效" aria-pressed="true">暂停动效</button><button class="ca-action ca-view-art" type="button" aria-pressed="false">隐藏面板</button><button class="ca-action ca-switch-default" id="theme-switch-default-btn" type="button" title="切换回默认 Crisp Bento 主题">切换默认主题</button></div></header>
+    <div class="ca-stage">
+      <div class="ca-scenes" aria-hidden="true"><div class="ca-track">
+        <div class="ca-scene"><img class="ca-art" data-art="0" alt=""/><span class="ca-scene-number">I · MORNING TEA</span></div>
+        <div class="ca-scene"><img class="ca-art" data-art="1" alt=""/><span class="ca-scene-number">II · NOCTURNE</span></div>
+        <div class="ca-scene"><img class="ca-art" data-art="2" alt=""/><span class="ca-scene-number">III · TIDAL GARDEN</span></div>
+        <div class="ca-scene"><img class="ca-art" data-art="3" alt=""/><span class="ca-scene-number">IV · MOON GATE</span></div>
+        <div class="ca-scene"><img class="ca-art" data-art="4" alt=""/><span class="ca-scene-number">V · SILVER WARD</span></div>
+      </div></div>
+      <main class="ca-content">
+        <section class="ca-panel" data-panel="0" aria-label="晨光茶室 · 总览">
+          <div class="ca-eyebrow"><span>MORNING TEA</span><span>01 / 05</span></div><h2>晨光茶室</h2><div class="ca-caption">总览 · 将今天的工作，慢慢展开</div>
+          <div class="ca-filter"><select class="ca-select" aria-label="选择会话"><option value="">正在连接…</option></select><button type="button" data-range="session" aria-pressed="true">本会话</button><button type="button" data-range="24h" aria-pressed="false">24h</button><button type="button" data-range="7d" aria-pressed="false">7d</button><button type="button" data-range="all" aria-pressed="false">全部</button></div>
+          <dl class="ca-metrics"><div><dt>Token 总量</dt><dd class="ca-token">8.04M</dd></div><div><dt>调用次数</dt><dd class="ca-requests">58</dd></div><div><dt>参考费用</dt><dd class="ca-money">$2.867</dd></div><div><dt>活跃进程</dt><dd>37</dd></div></dl>
+          <div class="ca-chart-label"><span>每日趋势</span><span class="ca-legend"><i class="ca-swatch"></i>输入 · 输出<i class="ca-swatch ca-swatch-line"></i>请求</span></div><svg class="ca-trend" viewBox="0 0 300 82" preserveAspectRatio="none" role="img" aria-label="示例每日 Token 趋势"><defs><linearGradient id="ca-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ca-accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--ca-accent)" stop-opacity="0"/></linearGradient></defs><path class="ca-trend-grid" d="M0 73H300M0 35H300" fill="none" stroke="var(--ca-line)" stroke-width=".5"/><path d="M8 72V61M29 72V48M50 72V52M71 72V29M92 72V34M113 72V46M134 72V26M155 72V10M176 72V31M197 72V43M218 72V35M239 72V21M260 72V33M281 72V6" stroke="var(--ca-accent)" stroke-width="6" opacity=".65" fill="none"/><path class="ca-trend-area" d="M8 57C25 49 38 57 50 45S66 24 78 29 101 48 117 37 139 15 155 17 183 50 197 38 226 18 239 22 265 28 281 10L281 72L8 72Z" fill="url(#ca-trend-fill)"/><path class="ca-trend-line" d="M8 57C25 49 38 57 50 45S66 24 78 29 101 48 117 37 139 15 155 17 183 50 197 38 226 18 239 22 265 28 281 10" fill="none" stroke="var(--ca-accent)" stroke-width="1.5"/></svg><div class="ca-fineprint">本地只读 · API 官方参考定价</div>
+        </section>
+        <section class="ca-panel" data-panel="1" aria-label="月下协奏 · 调用与进程" hidden>
+          <div class="ca-eyebrow"><span>NOCTURNE</span><span>02 / 05</span></div><h2>月下协奏</h2><div class="ca-caption">调用与进程 · 每次响应，皆有回声</div>
+          <div class="ca-staff" aria-hidden="true"><i class="ca-note" style="--note-x:8%;--note-y:17px"></i><i class="ca-note" style="--note-x:25%;--note-y:11px"></i><i class="ca-note" style="--note-x:42%;--note-y:23px"></i><i class="ca-note" style="--note-x:60%;--note-y:5px"></i><i class="ca-note" style="--note-x:81%;--note-y:17px"></i></div>
+          <div class="ca-stream"><div class="ca-call"><time>13:29</time><div><strong>Gemini 2.5 Pro</strong><small>read_file</small></div><span class="ca-call-value">42.1K</span></div><div class="ca-call"><time>13:27</time><div><strong>Claude Sonnet</strong><small>run_command</small></div><span class="ca-call-value">16.8K</span></div><div class="ca-call"><time>13:25</time><div><strong>Gemini 2.5 Pro</strong><small>search_files</small></div><span class="ca-call-value">28.4K</span></div></div><div class="ca-row"><span>本地进程</span><span>37 个 · 2.8 GB</span></div><div class="ca-fineprint">时间为谱线，调用为音符</div>
+        </section>
+        <section class="ca-panel" data-panel="2" aria-label="潮汐庭院 · 活动热力图" hidden>
+          <div class="ca-eyebrow"><span>TIDAL GARDEN</span><span>03 / 05</span></div><h2>潮汐庭院</h2><div class="ca-caption">活动热力图 · 让日常留下涟漪</div>
+          <div class="ca-water-stats"><div><strong>77<span> / 84</span></strong><span>活跃天数</span></div><div><strong>11<span> 天</span></strong><span>连续活跃</span></div></div><div class="ca-chart-label"><span>84 天活动</span><button class="ca-little-link" type="button" data-metric="requests">请求次数 ↔ Token</button></div><div class="ca-heat" aria-label="84 天示例活动热力图"></div><div class="ca-heat-key"><span>少</span><i style="--heat-alpha:.12"></i><i style="--heat-alpha:.3"></i><i style="--heat-alpha:.5"></i><i style="--heat-alpha:.75"></i><i style="--heat-alpha:1"></i><span>多</span></div><div class="ca-row"><span>高峰时段</span><span>13:00–13:59</span></div><div class="ca-fineprint">全部会话 · 本地日期</div>
+        </section>
+        <section class="ca-panel" data-panel="3" aria-label="月门账阁 · 参考费用" hidden>
+          <div class="ca-eyebrow"><span>MOON GATE</span><span>04 / 05</span></div><h2>月门账阁</h2><div class="ca-caption">参考费用 · 一笔一划，皆有来处</div>
+          <div class="ca-price"><div><small>累计参考费用</small><strong class="ca-cost-total">$2.867</strong></div><div class="ca-seal">参考<br/>估算</div></div><div class="ca-ledger"><div class="ca-ledger-head"><span>模型明细</span><button type="button" class="ca-little-link ca-currency">USD ↔ CNY</button></div><div class="ca-row"><div>Gemini 2.5 Pro<small>输入 / 缓存 / 输出</small></div><span class="ca-model-a">$1.792</span></div><div class="ca-row"><div>Claude Sonnet<small>输入 / 缓存 / 输出</small></div><span class="ca-model-b">$1.075</span></div></div><div class="ca-row"><span>平均每次调用</span><span class="ca-average">$0.049</span></div><div class="ca-fineprint">API 官方参考定价 · 非账单</div>
+        </section>
+        <section class="ca-panel" data-panel="4" aria-label="银白结界 · 免 TUN 代理" hidden>
+          <div class="ca-eyebrow"><span>SILVER WARD</span><span>05 / 05</span></div><h2>银白结界</h2><div class="ca-caption">免 TUN 代理 · 让连接有序通行</div>
+          <div class="ca-proxy-hero"><div class="ca-orbit"><span class="ca-ward-state">就绪</span></div><div class="ca-proxy-copy"><strong>本地代理</strong><small>http://127.0.0.1:7890</small><small>回环地址受保护</small></div></div><label class="ca-switch-label"><input class="ca-switch" type="checkbox" checked aria-label="模拟免 TUN 代理开关"/><span class="ca-toggle-copy">免 TUN 已开启</span></label><div class="ca-row"><span>本地端口</span><span>可达 · 2ms</span></div><div class="ca-actions"><button class="ca-action ca-test" type="button">测试连通性</button><span class="ca-minor ca-test-state" role="status">模拟代理状态</span></div><div class="ca-fineprint">概念预览 · 不修改系统代理</div>
+        </section>
+      </main>
+    </div>
+    <span class="ca-chapter">MORNING TEA / I</span>
+  </div>
+<script type="application/json" id="ca-tea-video-data" data-asset="assets/video-0.webm">{}</script>
+<script type="application/json" id="ca-nocturne-video-data" data-asset="assets/video-1.webm">{}</script>
+<script type="application/json" id="ca-silver-video-data" data-asset="assets/video-4.webm">{}</script>
+<script type="application/json" id="ca-tidal-video-data" data-asset="assets/video-2.webm">{}</script>
+<script type="application/json" id="ca-moon-video-data" data-asset="assets/video-3.webm">{}</script>
+<details id="agy-details"><summary>详细监测与配置</summary>
+  <div class="tm-viewport">
+    <header class="tm-header" aria-label="监测面板导航与筛选">
+      <nav id="tab-nav" class="tm-nav" aria-label="功能导航">
+        <button type="button" data-tab="overview" class="active" aria-current="page">总览</button><button type="button" data-tab="monitor">调用</button><button type="button" data-tab="heatmap">热力图</button><button type="button" data-tab="cost">费用</button><button type="button" data-tab="proxy">代理</button>
+      </nav>
+      <div class="tm-context" id="context-controls">
+        <select id="conv-select" class="select-ctrl" aria-label="选择会话"><option value="">正在连接…</option></select>
+        <div class="segmented" id="range-group" role="group" aria-label="时间范围"><button type="button" data-range="session" class="active">本会话</button><button type="button" data-range="24h">24h</button><button type="button" data-range="7d">7d</button><button type="button" data-range="all">全部</button></div>
+      </div>
+      <div class="tm-actions"><span class="tm-live" title="每 2 秒自动刷新"><span id="live-dot" class="status-dot active" aria-hidden="true"></span><span id="live-label" class="mono">2s</span></span><button type="button" class="tm-more" id="more-btn" popovertarget="more-menu" aria-label="更多操作" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="9" r="1"/><circle cx="9" cy="9" r="1"/><circle cx="14" cy="9" r="1"/></svg></button></div>
+      <div id="more-menu" class="tm-menu" popover="auto" aria-label="更多操作">
+        <div class="menu-label">显示币种</div><button type="button" id="currency-btn">美元 ($)</button>
+        <div class="menu-label">统计会话</div><div class="segmented" id="scope-group" role="group" aria-label="统计范围"><button type="button" data-scope="current" class="active">当前会话</button><button type="button" data-scope="all">全部会话</button></div>
+        <div class="menu-divider"></div><button type="button" id="poll-btn">暂停轮询</button><button type="button" id="refresh-btn">立即刷新</button><button type="button" id="export-btn">导出 CSV</button>
+        <div class="menu-divider"></div><button type="button" id="topbar-proxy-pill">代理：检测中</button><div class="menu-meta" id="meta-summary" role="status">正在连接…</div><div class="menu-meta" id="theme-badge">跟随客户端主题</div>
+      </div>
+    </header>
+    <main id="tab-content" class="tm-canvas"><h1 id="page-heading" class="sr-only" tabindex="-1">总览</h1>
+
+          <!-- Overview Tab -->
+          <section class="tab-panel active" id="panel-overview" aria-label="总览">
+<section class="tm-kpi-grid" id="kpi-grid" aria-label="核心指标">
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Token 总量</span>
+            </div>
+            <div class="kpi-mid">
+              <div class="kpi-value" id="kpi-tokens">--</div>
+              <div class="token-pills" id="kpi-token-pills"></div>
+            </div>
+            <div class="kpi-foot" id="kpi-tokens-sub">--</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">近期调用</span>
+            </div>
+            <div class="kpi-mid">
+              <div class="kpi-value" id="kpi-quota">--</div>
+              <span class="kpi-chip" id="kpi-quota-foot">速率 --</span>
+            </div>
+            <div class="kpi-foot" id="kpi-quota-sub">--</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">参考费用</span>
+            </div>
+            <div class="kpi-mid">
+              <div class="kpi-value" id="kpi-cost">--</div>
+              <div class="kpi-badge-row" id="kpi-cost-badge"></div>
+            </div>
+            <div class="kpi-foot" id="kpi-cost-sub">--</div>
+          </article>
+
+          <article class="kpi-cell clickable" id="kpi-monitor-card" tabindex="0" role="button" title="点击切换到调用与进程监测">
+            <div class="kpi-head">
+              <span class="kpi-label">活跃进程</span>
+            </div>
+            <div class="kpi-mid">
+              <div class="kpi-value" id="kpi-monitor">--</div>
+              <span class="kpi-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="kpi-foot" id="kpi-monitor-sub">--</div>
+          </article>
+        </section>
+            <div class="tm-bento-grid overview-top">
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>每日趋势</h3><div class="chart-legend"><span class="legend-input">输入</span><span class="legend-output">输出</span><span class="legend-requests">请求</span></div>
+
+                  </div>
+                </div>
+                <div id="overview-trend-chart" class="chart-box"></div>
+              </div>
+
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>调用速率</h3>
+                    <span class="hint" id="quota-pace-hint">基于最近 5 小时真实本地调用统计</span>
+                  </div>
+                </div>
+                <div id="overview-quota-bars" class="meter-list"></div>
+              </div>
+            </div>
+
+            <div class="tm-bento-grid">
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>最近调用</h3>
+                    <span class="hint">最新 6 条</span>
+                  </div>
+                </div>
+                <div id="overview-calls-preview" class="compact-list"></div>
+              </div>
+
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>模型消耗</h3>
+                    <span class="hint">按 Token</span>
+                  </div>
+                </div>
+                <div id="overview-models-table" class="meter-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- AI Call Stream & Process Monitor Tab -->
+          <section class="tab-panel" id="panel-monitor">
+            <div class="bento-card">
+              <div class="card-head">
+                <div>
+                  <h3>实时调用流</h3>
+
+                </div>
+                <div class="filter-bar">
+                  <input type="search" id="call-search" class="input-ctrl" placeholder="搜索模型、工具或会话" aria-label="搜索调用" />
+                  <select id="call-model-filter" class="select-ctrl" aria-label="筛选模型">
+                    <option value="">全部模型</option>
+                  </select>
+                </div>
+              </div>
+              <div id="inflight-banner" class="inflight-wrap"></div>
+              <div id="call-stream-table" class="table-wrap" tabindex="0" role="region" aria-label="实时调用流"></div>
+            </div>
+
+            <div class="tm-bento-grid">
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>本地进程</h3>
+                    <span class="hint" id="proc-summary-hint">允许列表</span>
+                  </div>
+                </div>
+                <div id="self-health-pills" class="token-pills" style="margin-block-end:10px"></div>
+                <div id="process-list-table" class="table-wrap" tabindex="0" role="region" aria-label="本地进程列表"></div>
+              </div>
+
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>代理环境与 Hook 事件</h3>
+
+                  </div>
+                </div>
+                <div id="proxy-env-box" class="proxy-box"></div>
+                <div class="card-head" style="margin-block-start:14px">
+                  <h3>最近事件</h3>
+                  <span class="hint" id="hook-events-hint">0 条事件</span>
+                </div>
+                <div id="hooks-recent-list" class="hooks-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Non-TUN Proxy Assistant Tab -->
+          <section class="tab-panel" id="panel-proxy">
+            <article class="proxy-hero bento-card">
+              <div class="proxy-control-row">
+                <label class="apple-switch" title="开启或关闭免 TUN 代理"><input type="checkbox" id="proxy-master-toggle" aria-label="免 TUN 代理"/><span class="apple-switch-slider"></span></label>
+                <div class="proxy-hero-copy"><h3>免 TUN 代理</h3><div id="proxy-address" class="mono hint">检测中…</div></div>
+                <button type="button" id="proxy-test-btn" class="btn-chip">测试连通性</button>
+              </div>
+              <div class="hint" id="proxy-switch-desc" role="status">正在读取代理状态…</div>
+              <div id="proxy-test-result" class="hint" role="status"></div>
+            </article>
+            <div id="proxy-restart-banner" class="restart-banner" hidden></div>
+
+            <details class="tm-disclosure"><summary>生效条件与合规说明</summary><div class="disclosure-body"><p>通过标准代理环境变量与独立启动器配置分流，不修改客户端，不注入 DLL，不解密 TLS 流量。</p><ul><li>保持代理软件运行；可关闭 TUN，建议开启系统代理。</li><li>首次开启后，完全退出 Antigravity（包括托盘与后台进程）再打开，以继承环境变量。</li><li>NO_PROXY 始终保留 localhost、127.0.0.1 与 ::1。部分版本可能仍需外部进程分流或 TUN。</li></ul></div></details>
+            <div class="tm-bento-grid proxy-grid">
+              <div class="proxy-config-column">
+                <article class="bento-card"><div class="card-head"><h3>环境体检</h3><span class="insight-pill" id="proxy-overall-badge">检测中…</span></div><div id="proxy-checks-grid" class="check-grid"></div><div class="card-head subsection-head"><h3>本地端口</h3><button type="button" id="proxy-rescan-btn" class="btn-chip">重新探测</button></div><div id="proxy-detected-ports" class="token-pills"></div></article>
+
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>参数配置</h3>
+                    <span class="hint" id="proxy-action-status">回环地址自动保留</span>
+                  </div>
+                </div>
+                <form id="proxy-form" class="config-form">
+                  <div class="form-grid">
+                    <label>代理协议
+                      <select name="scheme">
+                        <option value="http">HTTP 代理 (推荐)</option>
+                        <option value="socks5">SOCKS5 代理</option>
+                      </select>
+                    </label>
+                    <label>代理主机地址
+                      <input type="text" name="host" placeholder="127.0.0.1" />
+                    </label>
+                    <label>代理端口
+                      <input type="number" min="1" max="65535" name="port" placeholder="7890" />
+                    </label>
+                    <label>绕过列表 (NO_PROXY)
+                      <input type="text" name="bypassList" placeholder="localhost,127.0.0.1,::1,.local" />
+                    </label>
+                    <label>Antigravity.exe 路径（可选）
+                      <input type="text" name="agyExecutablePath" placeholder="留空将自动探测常见安装路径" />
+                    </label>
+                  </div>
+                  <div class="btn-row">
+                    <button type="submit" class="btn-primary">保存并生成</button><button type="button" id="proxy-reapply-btn" class="btn-chip">重新写入变量</button><button type="button" id="proxy-launch-btn" class="btn-chip">以代理启动 AGY</button>
+                  </div>
+                </form>
+              </div>
+
+              </div>
+              <div class="bento-card script-card">
+                <div class="card-head">
+                  <div>
+                    <h3>启动器脚本</h3>
+                    <span class="hint"></span>
+                  </div>
+                  <div class="filter-bar">
+                    <select id="proxy-script-select" class="select-ctrl" aria-label="选择启动器脚本"></select>
+                    <button type="button" id="proxy-copy-btn" class="btn-chip">复制</button>
+                    <button type="button" id="proxy-download-btn" class="btn-chip">下载</button>
+                  </div>
+                </div>
+                <div id="proxy-script-desc" class="hint" style="margin-block-end:6px"></div>
+                <pre id="proxy-script-preview" class="script-preview mono" tabindex="0" aria-label="启动器脚本预览"></pre>
+                <div id="proxy-launchers-dir" class="hint mono" style="margin-block-start:6px"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Heatmap Tab -->
+          <section class="tab-panel" id="panel-heatmap">
+            <div class="insights-strip" id="heatmap-insights"></div>
+
+            <div class="bento-card">
+              <div class="card-head">
+                <div>
+                  <h3>84 天活动</h3>
+                  <span class="hint">全部会话 · 本地日期</span>
+                </div>
+                <div class="head-right-group">
+                  <span class="insight-pill" id="heatmap-peak-pill">高峰时段：暂无</span>
+                  <div class="segmented" id="heatmap-metric-group">
+                    <button type="button" data-metric="requests" class="active">请求</button>
+                    <button type="button" data-metric="tokens">Token</button>
+                    <button type="button" data-metric="costUsd">费用</button>
+                  </div>
+                </div>
+              </div>
+              <div id="daily-heatmap-wrap" class="heatmap-wrap"></div>
+            </div>
+
+            <div class="bento-card">
+              <div class="card-head">
+                <div>
+                  <h3>每周时段分布</h3>
+                  <span class="hint">7 × 24 · 本地时区</span>
+                </div>
+              </div>
+              <div id="hourly-matrix-wrap" class="matrix-wrap"></div>
+            </div>
+          </section>
+
+          <!-- Official Model Reference Cost Tab -->
+          <section class="tab-panel" id="panel-cost">
+            <div class="bento-card">
+              <div class="card-head">
+                <div>
+                  <h3>每日参考费用</h3>
+                  <span class="hint">非账单</span>
+                </div>
+              </div>
+              <div id="cost-daily-chart" class="chart-box"></div>
+            </div>
+
+            <div class="tm-bento-grid">
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>模型费用</h3>
+                    <span class="hint" id="pricing-save-status">美元 / 百万 Token</span>
+                  </div>
+                </div>
+                <div id="cost-models-table" class="table-wrap" tabindex="0" role="region" aria-label="模型官方参考费用表"></div>
+              </div>
+
+              <div class="bento-card">
+                <div class="card-head">
+                  <div>
+                    <h3>会话费用</h3>
+                    <span class="hint">点击切换会话</span>
+                  </div>
+                </div>
+                <div id="cost-convs-table" class="compact-list"></div>
+              </div>
+            </div>
+
+            <div class="bento-card">
+              <div class="card-head">
+                <div>
+                  <h3>限流与配额记录</h3>
+
+                </div>
+              </div>
+              <div id="rate-limit-list" class="alert-list"></div>
+            </div>
+          </section>
+        <footer class="tm-footer">本地只读 · API 官方参考定价</footer></main></div><div id="tooltip" class="tooltip" role="tooltip" hidden></div></details></div>
+<script src="/app.js"></script></body></html>
