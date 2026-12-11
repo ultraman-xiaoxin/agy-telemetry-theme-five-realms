@@ -543,7 +543,7 @@
   root.addEventListener('agy:telemetry',event=>{externalData=true;clearInterval(demoTimer);applySnapshot(event.detail);});
   Object.defineProperty(root,'agyController',{configurable:true,value:Object.freeze({applySnapshot:snapshot=>{externalData=true;clearInterval(demoTimer);applySnapshot(snapshot);},goTo,settle:()=>Promise.all([...transitionJobs].map(job=>job.finished.catch(()=>{}))),getState:()=>({...state,reducedMotion:reduceMotion(),duration:DURATION,easing:EASE})})});
   portrait=window.AGYPortraitMotion?.(root,status=>{portraitStatus=status;syncMotionStatus();})||null;
-  if(!packed && new URLSearchParams(location.search).get('motion')==='on'){
+  if(new URLSearchParams(location.search).get('motion')==='on'){
     allowSystemMotion=systemReduce.matches;
   }
   updateHeat();restore(null);requestAnimationFrame(()=>{moveIndicator(true);entry(state.index);});
