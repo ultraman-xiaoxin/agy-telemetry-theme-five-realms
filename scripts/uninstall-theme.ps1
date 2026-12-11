@@ -1,4 +1,5 @@
-﻿﻿$ErrorActionPreference = 'Stop'
+﻿# UTF-8 PowerShell script
+$ErrorActionPreference = 'Stop'
 $TargetDir = Join-Path $env:USERPROFILE ".gemini\antigravity\plugin_data\agy-telemetry-monitor\themes\five-realms"
 if (Test-Path $TargetDir) {
   Remove-Item -Recurse -Force $TargetDir
