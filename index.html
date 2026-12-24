@@ -34,9 +34,9 @@
       </div></div>
       <main class="ca-content">
         <section class="ca-panel" data-panel="0" aria-label="晨光茶室 · 总览">
-          <div class="ca-eyebrow"><span>MORNING TEA</span><span>01 / 05</span></div><h2>晨光茶室</h2><div class="ca-caption">总览 · 将今天的工作，慢慢展开</div>
+          <div class="ca-eyebrow"><span>MORNING TEA</span><span class="ca-live-model" id="ca-active-model" hidden></span><span>01 / 05</span></div><h2>晨光茶室</h2><div class="ca-caption">总览 · 将今天的工作，慢慢展开</div>
           <div class="ca-filter"><select class="ca-select" aria-label="选择会话"><option value="">正在连接…</option></select><button type="button" data-range="session" aria-pressed="true">本会话</button><button type="button" data-range="24h" aria-pressed="false">24h</button><button type="button" data-range="7d" aria-pressed="false">7d</button><button type="button" data-range="all" aria-pressed="false">全部</button></div>
-          <dl class="ca-metrics"><div><dt>Token 总量</dt><dd class="ca-token">8.04M</dd></div><div><dt>调用次数</dt><dd class="ca-requests">58</dd></div><div><dt>参考费用</dt><dd class="ca-money">$2.867</dd></div><div><dt>活跃进程</dt><dd>37</dd></div></dl>
+          <dl class="ca-metrics"><div><dt>Token 总量</dt><dd class="ca-token">--</dd></div><div><dt>缓存命中率</dt><dd class="ca-cache-rate">--</dd></div><div><dt>生成速率</dt><dd class="ca-speed">--</dd></div><div><dt>调用次数</dt><dd class="ca-requests">--</dd></div><div><dt>参考费用</dt><dd class="ca-money">--</dd></div><div><dt>活跃进程</dt><dd class="ca-processes">--</dd></div></dl>
           <div class="ca-chart-label"><span>每日趋势</span><span class="ca-legend"><i class="ca-swatch"></i>输入 · 输出<i class="ca-swatch ca-swatch-line"></i>请求</span></div><svg class="ca-trend" viewBox="0 0 300 82" preserveAspectRatio="none" role="img" aria-label="示例每日 Token 趋势"><defs><linearGradient id="ca-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ca-accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--ca-accent)" stop-opacity="0"/></linearGradient></defs><path class="ca-trend-grid" d="M0 73H300M0 35H300" fill="none" stroke="var(--ca-line)" stroke-width=".5"/><path d="M8 72V61M29 72V48M50 72V52M71 72V29M92 72V34M113 72V46M134 72V26M155 72V10M176 72V31M197 72V43M218 72V35M239 72V21M260 72V33M281 72V6" stroke="var(--ca-accent)" stroke-width="6" opacity=".65" fill="none"/><path class="ca-trend-area" d="M8 57C25 49 38 57 50 45S66 24 78 29 101 48 117 37 139 15 155 17 183 50 197 38 226 18 239 22 265 28 281 10L281 72L8 72Z" fill="url(#ca-trend-fill)"/><path class="ca-trend-line" d="M8 57C25 49 38 57 50 45S66 24 78 29 101 48 117 37 139 15 155 17 183 50 197 38 226 18 239 22 265 28 281 10" fill="none" stroke="var(--ca-accent)" stroke-width="1.5"/></svg><div class="ca-fineprint">本地只读 · API 官方参考定价</div>
         </section>
         <section class="ca-panel" data-panel="1" aria-label="月下协奏 · 调用与进程" hidden>
@@ -50,7 +50,7 @@
         </section>
         <section class="ca-panel" data-panel="3" aria-label="月门账阁 · 参考费用" hidden>
           <div class="ca-eyebrow"><span>MOON GATE</span><span>04 / 05</span></div><h2>月门账阁</h2><div class="ca-caption">参考费用 · 一笔一划，皆有来处</div>
-          <div class="ca-price"><div><small>累计参考费用</small><strong class="ca-cost-total">$2.867</strong></div><div class="ca-seal">参考<br/>估算</div></div><div class="ca-ledger"><div class="ca-ledger-head"><span>模型明细</span><button type="button" class="ca-little-link ca-currency">USD ↔ CNY</button></div><div class="ca-row"><div>Gemini 2.5 Pro<small>输入 / 缓存 / 输出</small></div><span class="ca-model-a">$1.792</span></div><div class="ca-row"><div>Claude Sonnet<small>输入 / 缓存 / 输出</small></div><span class="ca-model-b">$1.075</span></div></div><div class="ca-row"><span>平均每次调用</span><span class="ca-average">$0.049</span></div><div class="ca-fineprint">API 官方参考定价 · 非账单</div>
+          <div class="ca-price"><div><small>累计参考费用</small><strong class="ca-cost-total">$2.867</strong></div><div class="ca-seal">参考<br/>估算</div></div><div class="ca-ledger"><div class="ca-ledger-head"><span>模型明细</span><button type="button" class="ca-little-link ca-currency">USD ↔ CNY</button></div><div class="ca-row"><div>Gemini 2.5 Pro<small>输入 / 缓存 / 输出</small></div><span class="ca-model-a">$1.792</span></div><div class="ca-row"><div>Claude Sonnet<small>输入 / 缓存 / 输出</small></div><span class="ca-model-b">$1.075</span></div></div><div class="ca-row"><span>平均每次调用</span><span class="ca-average">$0.049</span></div><div class="ca-row"><span>缓存估算节省</span><span class="ca-cache-saved">$0.000</span></div><div class="ca-fineprint">API 官方参考定价 · 非账单</div>
         </section>
         <section class="ca-panel" data-panel="4" aria-label="银白结界 · 免 TUN 代理" hidden>
           <div class="ca-eyebrow"><span>SILVER WARD</span><span>05 / 05</span></div><h2>银白结界</h2><div class="ca-caption">免 TUN 代理 · 让连接有序通行</div>
@@ -72,6 +72,7 @@
         <button type="button" data-tab="overview" class="active" aria-current="page">总览</button><button type="button" data-tab="monitor">调用</button><button type="button" data-tab="heatmap">热力图</button><button type="button" data-tab="cost">费用</button><button type="button" data-tab="proxy">代理</button>
       </nav>
       <div class="tm-context" id="context-controls">
+        <span id="active-model-pill" class="model-status-pill" hidden title="当前焦点会话实时使用的模型"></span>
         <select id="conv-select" class="select-ctrl" aria-label="选择会话"><option value="">正在连接…</option></select>
         <div class="segmented" id="range-group" role="group" aria-label="时间范围"><button type="button" data-range="session" class="active">本会话</button><button type="button" data-range="24h">24h</button><button type="button" data-range="7d">7d</button><button type="button" data-range="all">全部</button></div>
       </div>
@@ -97,6 +98,17 @@
               <div class="token-pills" id="kpi-token-pills"></div>
             </div>
             <div class="kpi-foot" id="kpi-tokens-sub">--</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">缓存命中率</span>
+            </div>
+            <div class="kpi-mid">
+              <div class="kpi-value" id="kpi-cache-rate">--</div>
+              <div class="kpi-badge-row" id="kpi-cache-badges"></div>
+            </div>
+            <div class="kpi-foot" id="kpi-cache-sub">提示词缓存读取 / 总输入 Token</div>
           </article>
 
           <article class="kpi-cell">

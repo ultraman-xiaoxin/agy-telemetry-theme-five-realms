@@ -161,7 +161,7 @@
   const systemReduce = matchMedia('(prefers-reduced-motion: reduce)');
   const DURATION = 340, EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const transitionJobs = new Set(), entryJobs = new Set(), numericJobs = new Map();
-  const values = { tokens:0, requests:0, cost:0, processes:0, modelA:0, modelB:0, average:0 };
+  const values = { tokens:0, requests:0, cost:0, processes:0, modelA:0, modelB:0, average:0, cacheSaved:0, cacheHitRatePct:null, speedTps:null, hasCacheData:true };
   let visible = true, transitionVersion = 0, testTimer = 0, scanJob = null, demoTimer = 0, externalData = true, portrait = null, portraitStatus = 'loading';
   let inFlightCount = 0;
   let focusJob=null,focusTarget=null,focusVersion=0;
@@ -374,10 +374,18 @@
   }
   function updateNumbers() {
     for(const [element,target,format] of [[$('.ca-token'),values.tokens,compact],[$('.ca-requests'),values.requests,integer],[$('.ca-money'),values.cost*rate(),money],[processValue,values.processes,integer]]) {
-      if(element.caTarget!==target||element.caCurrency!==state.currency){element.caTarget=target;element.caCurrency=state.currency;numberTo(element,target,format,0);}
+      if(element&&(element.caTarget!==target||element.caCurrency!==state.currency)){element.caTarget=target;element.caCurrency=state.currency;numberTo(element,target,format,0);}
     }
-    for(const [selector,value] of [['.ca-cost-total',values.cost],['.ca-model-a',values.modelA],['.ca-model-b',values.modelB],['.ca-average',values.average]]) {
-      const element=$(selector),target=value*rate();if(element.caTarget!==target||element.caCurrency!==state.currency){element.caTarget=target;element.caCurrency=state.currency;numberTo(element,target,money,260);}
+    const cacheEl=$('.ca-cache-rate');
+    if(cacheEl){
+      text(cacheEl, !values.hasCacheData ? '需重载' : (values.cacheHitRatePct!==null&&values.cacheHitRatePct!==undefined ? `${Number(values.cacheHitRatePct).toFixed(1)}%` : '--'));
+    }
+    const speedEl=$('.ca-speed');
+    if(speedEl){
+      text(speedEl, values.speedTps!==null&&values.speedTps!==undefined ? `${Number(values.speedTps).toFixed(1)} tok/s` : '--');
+    }
+    for(const [selector,value] of [['.ca-cost-total',values.cost],['.ca-model-a',values.modelA],['.ca-model-b',values.modelB],['.ca-average',values.average],['.ca-cache-saved',values.cacheSaved]]) {
+      const element=$(selector);if(!element)continue;const target=value*rate();if(element.caTarget!==target||element.caCurrency!==state.currency){element.caTarget=target;element.caCurrency=state.currency;numberTo(element,target,money,260);}
     }
   }
   function updateHeat() {
@@ -483,11 +491,22 @@
     const k=snapshot.kpis||{};
     values.tokens=finite(k.totalTokens,values.tokens);values.requests=finite(k.requests,values.requests);values.cost=finite(k.totalCostUsd,values.cost);
     values.processes=finite(snapshot.processes?.processCount,values.processes);values.average=finite(k.avgCostPerCallUsd,values.average);
+    values.hasCacheData=Boolean(snapshot.cache||('cacheHitRatePct' in k));
+    values.cacheHitRatePct=snapshot.cache?.cacheHitRatePct ?? k.cacheHitRatePct ?? null;
+    values.cacheSaved=finite(snapshot.cache?.cacheSavedUsd ?? k.cacheSavedUsd,0);
+    const tp=snapshot.throughput||{};
+    values.speedTps=tp.recentTokensPerSec ?? tp.sessionAvgTokensPerSec ?? k.avgTokensPerSec ?? null;
+    const liveModelEl=$('#ca-active-model');
+    if(liveModelEl){
+      const liveLabel=snapshot.meta?.activeModelLabel||snapshot.activeSession?.latestModelLabel||'';
+      if(liveLabel){liveModelEl.hidden=false;text(liveModelEl,liveLabel);liveModelEl.title=`当前实时模型: ${liveLabel}`;}
+      else{liveModelEl.hidden=true;text(liveModelEl,'');}
+    }
     if(Array.isArray(snapshot.models)){values.modelA=finite(snapshot.models[0]?.costUsd,0);values.modelB=finite(snapshot.models[1]?.costUsd,0);}
     const days=snapshot.heatmaps?.daily;
     if(Array.isArray(days)){days.slice(-84).forEach((day,i)=>{if(!day||typeof day!=='object')return;heatValues[i]={date:String(day.date||heatValues[i].date),requests:finite(day.requests,heatValues[i].requests),tokens:finite(day.tokens,heatValues[i].tokens)};});updateHeat();}
     const calls=snapshot.callStream;
-    if(Array.isArray(calls))$$('.ca-call').forEach((row,i)=>{const call=calls[i];if(!call)return;text(row.querySelector('strong'),String(call.modelLabel||call.model||''));text(row.querySelector('small'),(call.tools||[]).map(t=>t.name).join(', ')||'—');text(row.querySelector('.ca-call-value'),compact(finite(call.totalTokens,0)));if(call.createdAt)text(row.querySelector('time'),new Date(call.createdAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}));});
+    if(Array.isArray(calls))$$('.ca-call').forEach((row,i)=>{const call=calls[i];if(!call)return;text(row.querySelector('strong'),String(call.modelLabel||call.model||''));const subParts=[];if(call.cacheHitRatePct!==null&&call.cacheHitRatePct!==undefined)subParts.push(`缓存 ${Number(call.cacheHitRatePct).toFixed(1)}%`);if(call.tokensPerSec!==null&&call.tokensPerSec!==undefined)subParts.push(`${call.tokensPerSec} tok/s`);const toolStr=(call.tools||[]).map(t=>t.name).join(', ');if(toolStr)subParts.push(toolStr);text(row.querySelector('small'),subParts.join(' · ')||'—');text(row.querySelector('.ca-call-value'),compact(finite(call.totalTokens,0)));if(call.createdAt)text(row.querySelector('time'),new Date(call.createdAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}));});
     const trend=snapshot.dailyTrend;
     if(Array.isArray(trend)&&trend.length){const latest=trend.slice(-14),max=Math.max(1,...latest.map(day=>finite(day.totalTokens,0)));bars.forEach((bar,i)=>{const raw=latest[i]?finite(latest[i].totalTokens,0)/max*66:0,height=raw?raw:1;if(Number(bar.caHeight)===height)return;const grew=raw>Number(bar.caHeight||0);bar.caHeight=height;attr(bar,'y',72-height);attr(bar,'height',height);attr(bar,'opacity',raw?.65:.22);if(grew&&!reduceMotion()&&visible&&!document.hidden)animate(bar,[{transform:'scaleY(.8)'},{transform:'scaleY(1)'}],{duration:260,easing:EASE});});}
     syncTrendDot();
@@ -675,12 +694,21 @@
     const calls=snapshot.callStream||[];
     root.querySelectorAll('.ca-call').forEach((row,index)=>{row.hidden=!calls[index];});
     const models=snapshot.models||[];
+    const curSym=(currency||snapshot.config?.currency)==='CNY'?'¥':'$';
+    const curRate=(currency||snapshot.config?.currency)==='CNY'?Number(snapshot.config?.usdToCnyRate||7.25):1;
     ['a','b'].forEach((suffix,index)=>{
       const amount=find('.ca-model-'+suffix);
       const row=amount.closest('.ca-row');
       if(row)row.hidden=!models[index];
       const label=row.querySelector('div');
-      if(label?.firstChild)label.firstChild.nodeValue=models[index]?.modelLabel||models[index]?.label||models[index]?.model||'—';
+      const m=models[index];
+      if(label?.firstChild)label.firstChild.nodeValue=m?.modelLabel||m?.label||m?.model||'—';
+      const sub=label?.querySelector('small');
+      if(sub&&m){
+        const hitStr=m.cacheHitRatePct!==null&&m.cacheHitRatePct!==undefined?`缓存 ${Number(m.cacheHitRatePct).toFixed(1)}%`:'输入 / 缓存 / 输出';
+        const savedVal=Number(m.cacheSavedUsd||0)*curRate;
+        sub.textContent=savedVal>0?`${hitStr} · 省 ${curSym}${savedVal.toFixed(savedVal>=1?2:3)}`:hitStr;
+      }
     });
     const trend=find('.ca-trend');
     const latest=(snapshot.dailyTrend||[]).slice(-14);
@@ -707,6 +735,7 @@
 (() => {
   'use strict';
 
+  const SNAPSHOT_CACHE_KEY = 'agy_tm_five_realms_snapshot_v1';
   const state = {
     conversationId: window.sidecar?.conversationId || '',
     scope: 'current',
@@ -721,6 +750,7 @@
     proxyStatus: null,
     selectedScript: 'launch-agy-proxy.bat',
     activeTab: 'overview',
+    renderedTabs: new Set(),
   };
 
   const TAB_META = {
@@ -899,8 +929,14 @@
       $('#page-heading').focus({ preventScroll: true });
     }
     if (state.snapshot) {
-      if (nextTab === 'overview') renderDailyTrendChart($('#overview-trend-chart'), state.snapshot.dailyTrend, state.snapshot);
-      if (nextTab === 'cost') renderDailyCostChart($('#cost-daily-chart'), state.snapshot.dailyTrend, state.snapshot);
+      const detailsEl = $('#agy-details');
+      if (!detailsEl || detailsEl.open) {
+        if (!state.renderedTabs.has(nextTab)) renderDetailTab(nextTab, state.snapshot);
+        else {
+          if (nextTab === 'overview') renderDailyTrendChart($('#overview-trend-chart'), state.snapshot.dailyTrend, state.snapshot);
+          if (nextTab === 'cost') renderDailyCostChart($('#cost-daily-chart'), state.snapshot.dailyTrend, state.snapshot);
+        }
+      }
     }
     if (nextTab === 'heatmap') { revealRecentHeatmap(); state.heatmapInitialized = true; }
     if (nextTab === 'proxy') fetchProxyStatus(!state.proxyStatus);
@@ -961,7 +997,10 @@
       return `<rect x="${x}" y="${bottom - hi}" width="${barWidth}" height="${hi}" rx="2" fill="var(--tm-accent)" opacity=".8"/><rect x="${x}" y="${bottom - hi - ho}" width="${barWidth}" height="${ho}" rx="2" fill="var(--tm-chart-output)"/>`;
     }).join('');
     const hits = dailyTrend.map((d, i) => {
-      const tip = `${esc(d.date)}<br>请求 ${fmtInt(d.requests)}<br>输入 ${fmtInt(d.inputTokens)} · 输出 ${fmtInt(d.outputTokens)}<br>参考费用 ${fmtMoney(d.costUsd, snap)}`;
+      const cacheLine = d.cacheHitRatePct !== null && d.cacheHitRatePct !== undefined
+        ? `<br>缓存命中率 ${d.cacheHitRatePct}% (读取 ${fmtInt(d.cacheReadTokens || 0)})`
+        : '';
+      const tip = `${esc(d.date)}<br>请求 ${fmtInt(d.requests)}<br>输入 ${fmtInt(d.inputTokens)} · 输出 ${fmtInt(d.outputTokens)}${cacheLine}<br>参考费用 ${fmtMoney(d.costUsd, snap)}`;
       return `<rect class="chart-hit" x="${left + i * slot}" y="${top}" width="${slot}" height="${height}" data-x="${points[i].x}" data-tip="${esc(tip)}" tabindex="0" role="img" aria-label="${esc(`${d.date}，${d.requests} 次请求，${d.totalTokens} Token，参考费用 ${fmtMoney(d.costUsd, snap)}`)}"/>`;
     }).join('');
     const first = points[0], last = points.at(-1);
@@ -1001,21 +1040,33 @@
       `<div class="insight-banner ${warnings ? 'warn' : ''}">${warnings ? `${warnings} 条限流记录` : '暂无限流记录'} · 预计 ${fmtInt(pace.projectedDailyRequests)} 次/日</div>`;
   }
 
+  function cachePillClass(ratePct) {
+    if (ratePct === null || ratePct === undefined) return '';
+    if (ratePct >= 70) return 'good';
+    if (ratePct >= 30) return 'warn';
+    return 'info';
+  }
+
   function renderOverviewModels(container, models, snap) {
     if (!models || models.length === 0) {
       container.innerHTML = '<div class="empty-state">暂无模型消耗数据</div>';
       return;
     }
     const tones = ['primary', 'good', 'muted', 'warn'];
-    container.innerHTML = models.slice(0, 6).map((m, idx) => `
+    container.innerHTML = models.slice(0, 6).map((m, idx) => {
+      const hitTag = m.cacheHitRatePct !== null && m.cacheHitRatePct !== undefined
+        ? ` · 缓存 ${m.cacheHitRatePct}%`
+        : '';
+      return `
       <div class="meter-row">
         <div class="meter-top">
-          <span class="meter-name" title="${esc(m.model)}"><strong>${esc(m.label)}</strong> <span class="hint mono">${fmtInt(m.requests)} 次</span></span>
+          <span class="meter-name" title="${esc(m.model)}"><strong>${esc(m.label)}</strong> <span class="hint mono">${fmtInt(m.requests)} 次${esc(hitTag)}</span></span>
           <span class="meter-val mono"><strong>${fmtCompact(m.totalTokens)}</strong> <span class="hint">${m.sharePct.toFixed(1)}%</span></span>
         </div>
         ${renderBlockMeter(m.sharePct / 100, tones[idx % tones.length], 16)}
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function renderOverviewCalls(container, calls, snap) {
@@ -1025,16 +1076,17 @@
     }
     container.innerHTML = calls.slice(0, 6).map((c) => {
       const toolsStr = (c.tools || []).map((t) => t.name).join(', ');
-      const subText = toolsStr
-        ? `${fmtTime(c.createdAt)} · ${toolsStr}`
-        : `${fmtTime(c.createdAt)} · ${c.conversationTitle}`;
+      const subParts = [fmtTime(c.createdAt)];
+      if (c.cacheHitRatePct !== null && c.cacheHitRatePct !== undefined) subParts.push(`缓存 ${c.cacheHitRatePct}%`);
+      if (c.tokensPerSec !== null && c.tokensPerSec !== undefined) subParts.push(`${c.tokensPerSec} tok/s`);
+      subParts.push(toolsStr || c.conversationTitle);
       return `
         <div class="compact-row">
           <div class="compact-left">
             <span class="compact-badge mono">#${c.stepIndex}</span>
             <div class="compact-text">
               <div class="compact-title">${esc(c.modelLabel)}</div>
-              <div class="compact-sub mono">${esc(subText)}</div>
+              <div class="compact-sub mono">${esc(subParts.join(' · '))}</div>
             </div>
           </div>
           <div class="compact-right mono">
@@ -1058,12 +1110,17 @@
             <th>模型</th>
             <th>请求</th>
             <th>总 Token</th>
+            <th>缓存命中 / 节省</th>
             <th>官方 API 单价 ($/1M)</th>
             <th>参考费用</th>
           </tr>
         </thead>
         <tbody>
-          ${models.map((m) => `
+          ${models.map((m) => {
+            const hitCell = m.cacheHitRatePct !== null && m.cacheHitRatePct !== undefined
+              ? `<span class="pill ${cachePillClass(m.cacheHitRatePct)}">${m.cacheHitRatePct.toFixed(1)}%</span><div class="hint mono">省 ${fmtMoney(m.cacheSavedUsd || 0, snap)}</div>`
+              : '<span class="hint">-</span>';
+            return `
             <tr>
               <td>
                 <strong>${esc(m.label)}</strong>
@@ -1072,10 +1129,12 @@
               </td>
               <td>${fmtInt(m.requests)}</td>
               <td>${fmtCompact(m.totalTokens)}</td>
+              <td>${hitCell}</td>
               <td class="mono hint">入 $${Number(m.unitPricing?.inputPer1M ?? 0)} · 缓 $${Number(m.unitPricing?.cacheReadPer1M ?? 0)} · 出 $${Number(m.unitPricing?.outputPer1M ?? 0)}</td>
               <td>${fmtMoney(m.costUsd, snap)}</td>
             </tr>
-          `).join('')}
+          `;
+          }).join('')}
         </tbody>
       </table>
     `;
@@ -1094,7 +1153,7 @@
 
     $('#inflight-banner').innerHTML = inFlight.map((f) => `
       <div class="inflight-item">
-        <span><strong>进行中调用</strong> · ${esc(f.conversationTitle)}（${esc(HOOK_EVENT_LABELS[f.hookEventName] || f.hookEventName || '模型调用中')}）</span>
+        <span>${f.modelLabel ? `<span class="pill info">${esc(f.modelLabel)}</span> ` : ''}<strong>进行中调用</strong> · ${esc(f.conversationTitle)}（${esc(HOOK_EVENT_LABELS[f.hookEventName] || f.hookEventName || '模型调用中')}）</span>
         <span class="pill info">${esc(f.lastTool || '等待模型响应')} · ${fmtTime(f.ts)}</span>
       </div>
     `).join('');
@@ -1114,19 +1173,26 @@
 
     $('#call-stream-table').innerHTML = filtered.length
       ? `<table>
-          <thead><tr><th>时间</th><th>会话 / 步骤</th><th>模型</th><th>输入</th><th>输出</th><th>参考费用</th><th>工具调用</th></tr></thead>
+          <thead><tr><th>时间</th><th>会话 / 步骤</th><th>模型</th><th>输入</th><th>缓存命中</th><th>输出</th><th>速率</th><th>参考费用</th><th>工具调用</th></tr></thead>
           <tbody>
-            ${filtered.slice(0, 60).map((c) => `
+            ${filtered.slice(0, 60).map((c) => {
+              const hitHtml = c.cacheHitRatePct !== null && c.cacheHitRatePct !== undefined
+                ? `<span class="pill ${cachePillClass(c.cacheHitRatePct)}" title="缓存读取 ${fmtInt(c.cacheReadTokens || 0)} / 新输入 ${fmtInt(c.freshInputTokens || 0)}">${c.cacheHitRatePct.toFixed(1)}%</span>`
+                : '<span class="hint">-</span>';
+              return `
               <tr>
                 <td class="mono">${fmtTime(c.createdAt)}</td>
                 <td>${esc(c.conversationTitle)} <span class="hint mono">#${c.stepIndex}</span></td>
-                <td class="mono">${esc(c.model)}</td>
+                <td class="mono" title="${esc(c.model)}">${esc(c.modelLabel || c.model)}</td>
                 <td>${fmtCompact(c.inputTokens)}</td>
+                <td class="mono">${hitHtml}</td>
                 <td>${fmtCompact(c.outputTokens)}</td>
+                <td class="mono">${c.tokensPerSec !== null && c.tokensPerSec !== undefined ? `${c.tokensPerSec} tok/s` : '-'}</td>
                 <td>${fmtMoney(c.costUsd, snap)}</td>
                 <td class="mono">${esc((c.tools || []).map((t) => t.name).join(', ') || '-')}</td>
               </tr>
-            `).join('')}
+            `;
+            }).join('')}
           </tbody>
         </table>`
       : '<div class="empty-state">当前筛选条件下暂无 AI 调用记录</div>';
@@ -1275,20 +1341,23 @@
 
     const convs = [...(snap.conversations || [])].sort((a, b) => b.totalCostUsd - a.totalCostUsd).slice(0, 12);
     $('#cost-convs-table').innerHTML = convs.length
-      ? convs.map((c, idx) => `
+      ? convs.map((c, idx) => {
+          const cacheNote = c.cacheHitRatePct !== null && c.cacheHitRatePct !== undefined ? ` · 缓存 ${c.cacheHitRatePct}%` : '';
+          return `
           <div class="compact-row clickable conv-row" data-conv="${esc(c.id)}">
             <div class="compact-left">
               <span class="compact-badge mono">${idx + 1}</span>
               <div class="compact-text">
                 <div class="compact-title">${esc(c.title)}</div>
-                <div class="compact-sub mono">${fmtInt(c.requestCount)} 次请求 · ${fmtCompact(c.totalTokens)} Token</div>
+                <div class="compact-sub mono">${fmtInt(c.requestCount)} 次请求 · ${fmtCompact(c.totalTokens)} Token${esc(cacheNote)}</div>
               </div>
             </div>
             <div class="compact-right mono">
               <strong>${fmtMoney(c.totalCostUsd, snap)}</strong>
             </div>
           </div>
-        `).join('')
+        `;
+        }).join('')
       : '<div class="empty-state">暂无会话数据</div>';
 
     $$('.conv-row').forEach((row) => {
@@ -1315,8 +1384,97 @@
       : '<div class="empty-state">未发现 429 / 配额 / 预算超限告警</div>';
   }
 
-  function renderSnapshot(snap) {
+  function renderDetailTab(tabName, snap) {
+    if (!snap) return;
+    if (tabName === 'overview') {
+      renderDailyTrendChart($('#overview-trend-chart'), snap.dailyTrend, snap);
+      renderQuotaBars($('#overview-quota-bars'), snap.quota);
+      renderOverviewCalls($('#overview-calls-preview'), snap.callStream || [], snap);
+      renderOverviewModels($('#overview-models-table'), snap.models, snap);
+      state.renderedTabs.add('overview');
+    } else if (tabName === 'monitor') {
+      renderMonitorTab(snap);
+      state.renderedTabs.add('monitor');
+    } else if (tabName === 'heatmap') {
+      renderHeatmaps(snap);
+      state.renderedTabs.add('heatmap');
+    } else if (tabName === 'cost') {
+      renderCostTab(snap);
+      state.renderedTabs.add('cost');
+    }
+  }
+
+  function persistSnapshotCache(snap) {
+    try {
+      const compact = {
+        ...snap,
+        callStream: (snap.callStream || []).slice(0, 20),
+        hooksSummary: snap.hooksSummary
+          ? {
+              totalEvents: snap.hooksSummary.totalEvents,
+              activeSessions: snap.hooksSummary.activeSessions,
+              recentEvents: (snap.hooksSummary.recentEvents || []).slice(0, 8),
+            }
+          : undefined,
+      };
+      localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify({
+        ts: Date.now(),
+        scope: state.scope,
+        range: state.range,
+        snapshot: compact,
+      }));
+    } catch {
+      // Ignore storage quota or iframe restrictions
+    }
+  }
+
+  function hydrateCachedSnapshot() {
+    try {
+      const raw = localStorage.getItem(SNAPSHOT_CACHE_KEY);
+      if (!raw) return;
+      const entry = JSON.parse(raw);
+      if (!entry || !entry.snapshot || !entry.snapshot.kpis || !entry.snapshot.config) return;
+      if (Date.now() - Number(entry.ts || 0) > 24 * 60 * 60 * 1000) return;
+      if (entry.scope !== state.scope || entry.range !== state.range) return;
+      renderSnapshot(entry.snapshot, { fromCache: true });
+    } catch {
+      // Ignore malformed cached snapshot
+    }
+  }
+
+  function renderCacheKpi(snap) {
+    const rateEl = $('#kpi-cache-rate');
+    const badgesEl = $('#kpi-cache-badges');
+    const subEl = $('#kpi-cache-sub');
+    if (!rateEl || !badgesEl || !subEl) return;
+
+    const hasCacheField = Boolean(snap && (snap.cache || (snap.kpis && 'cacheHitRatePct' in snap.kpis)));
+    if (!hasCacheField) {
+      rateEl.textContent = '需重载插件';
+      badgesEl.innerHTML = '<span class="pill warn">后端待重启</span>';
+      subEl.textContent = '检测到旧版后台服务，请重启 AGY 或重载插件生效';
+      return;
+    }
+
+    const cache = snap.cache || {};
+    const ratePct = cache.cacheHitRatePct;
+    if (ratePct !== null && ratePct !== undefined) {
+      rateEl.textContent = `${ratePct.toFixed(1)}%`;
+      const savedHtml = Number(cache.cacheSavedUsd || 0) > 0
+        ? `<span class="pill good">省 ${fmtMoney(cache.cacheSavedUsd, snap)}</span>`
+        : '';
+      badgesEl.innerHTML = savedHtml || `<span class="pill ${cachePillClass(ratePct)}">缓存复用</span>`;
+      subEl.textContent = `读 ${fmtCompact(cache.cacheReadTokens)} / 入 ${fmtCompact(cache.effectiveInputTokens)} · ${fmtInt(cache.hitTurns)}/${fmtInt(cache.totalTurns)} 轮`;
+    } else {
+      rateEl.textContent = '--';
+      badgesEl.innerHTML = '<span class="pill">等待样本</span>';
+      subEl.textContent = '提示词缓存读取 / 总输入 Token';
+    }
+  }
+
+  function renderSnapshot(snap, opts = {}) {
     state.snapshot = snap;
+    state.renderedTabs.clear();
     if (!state.currency) state.currency = snap.config.currency;
     if (!state.conversationId && snap.meta.activeConversationId) {
       state.conversationId = snap.meta.activeConversationId;
@@ -1325,11 +1483,30 @@
     const select = $('#conv-select');
     const currentVal = state.conversationId || snap.meta.activeConversationId;
     select.innerHTML = (snap.conversations || []).map((c) => {
-      return `<option value="${esc(c.id)}">${esc(c.title)} (${c.requestCount}轮)</option>`;
+      const rawTitle = String(c.title || '');
+      const shortTitle = rawTitle.length > 22 ? `${rawTitle.slice(0, 21)}…` : rawTitle;
+      const modelHint = c.latestModelLabel ? ` · ${c.latestModelLabel}` : '';
+      return `<option value="${esc(c.id)}" title="${esc(rawTitle + modelHint)}">${esc(shortTitle)} (${c.requestCount}轮)</option>`;
     }).join('') || '<option value="">未发现本地会话</option>';
     if (currentVal) select.value = currentVal;
 
-    $('#meta-summary').textContent = `会话 ${snap.meta.conversationCount} · ${fmtTime(snap.meta.generatedAt)}`;
+    const modelPill = $('#active-model-pill');
+    if (modelPill) {
+      const liveLabel = snap.meta?.activeModelLabel || snap.activeSession?.latestModelLabel || '';
+      const liveRaw = snap.meta?.activeModel || snap.activeSession?.latestModel || '';
+      if (liveLabel) {
+        modelPill.hidden = false;
+        modelPill.textContent = `当前模型: ${liveLabel}`;
+        modelPill.title = liveRaw && liveRaw !== liveLabel ? `实时识别模型: ${liveLabel} (${liveRaw})` : `实时识别模型: ${liveLabel}`;
+      } else {
+        modelPill.hidden = true;
+        modelPill.textContent = '';
+      }
+    }
+
+    $('#meta-summary').textContent = opts.fromCache
+      ? `会话 ${snap.meta.conversationCount} · 同步中...`
+      : `会话 ${snap.meta.conversationCount} · ${fmtTime(snap.meta.generatedAt)}`;
 
     const k = snap.kpis;
     $('#kpi-tokens').textContent = fmtCompact(k.totalTokens);
@@ -1339,13 +1516,18 @@
       <span class="pill good">出 ${fmtCompact(k.outputTokens)}</span>
     `;
 
+    renderCacheKpi(snap);
+
     const dq = snap.quota.dailyRequests;
+    const tp = snap.throughput || {};
+    const speedSuffix = tp.sessionAvgTokensPerSec != null ? ` · 均 ${tp.sessionAvgTokensPerSec} tok/s` : '';
     $('#kpi-quota').textContent = fmtInt(dq.used);
-    $('#kpi-quota-sub').textContent = `今日 · 近 5h ${fmtInt(snap.quota.fiveHour.used)} 次`;
+    $('#kpi-quota-sub').textContent = `今日 · 近 5h ${fmtInt(snap.quota.fiveHour.used)} 次${speedSuffix}`;
     $('#kpi-quota-foot').textContent = `${snap.quota.pace?.requestsPerHour5h || 0} 次/h · 限流 ${snap.quota.rateLimitEvents.length}`;
 
     $('#kpi-cost').textContent = fmtMoney(k.totalCostUsd, snap);
-    $('#kpi-cost-sub').textContent = `均次调用约 ${fmtMoney(k.avgCostPerCallUsd, snap)}`;
+    const savedHint = Number(k.cacheSavedUsd || 0) > 0 ? ` · 缓存省 ${fmtMoney(k.cacheSavedUsd, snap)}` : '';
+    $('#kpi-cost-sub').textContent = `均次约 ${fmtMoney(k.avgCostPerCallUsd, snap)}${savedHint}`;
     $('#kpi-cost-badge').innerHTML = `<span class="pill">官方 API 参考估算</span>`;
 
     const procCount = snap.processes?.processCount ?? 0;
@@ -1357,14 +1539,15 @@
       monitorBadge.textContent = String(procCount);
     }
 
-    renderDailyTrendChart($('#overview-trend-chart'), snap.dailyTrend, snap);
-    renderQuotaBars($('#overview-quota-bars'), snap.quota, snap);
-    renderOverviewModels($('#overview-models-table'), snap.models, snap);
-    renderMonitorTab(snap);
-    renderHeatmaps(snap);
-    renderCostTab(snap);
+    const detailsEl = $('#agy-details');
+    if (!detailsEl || detailsEl.open) {
+      renderDetailTab(state.activeTab, snap);
+    }
     syncControls();
     window.dispatchEvent(new CustomEvent('agy:snapshot',{detail:{snapshot:snap,currency:state.currency}}));
+    if (!opts.fromCache) {
+      persistSnapshotCache(snap);
+    }
   }
 
   function syncControls() {
@@ -1887,6 +2070,15 @@
   }).observe($('.tm-viewport'));
   window.addEventListener('scroll', hideTooltip, { passive: true });
   bindEvents();
+  const detailsEl = $('#agy-details');
+  if (detailsEl) {
+    detailsEl.addEventListener('toggle', () => {
+      if (detailsEl.open && state.snapshot && !state.renderedTabs.has(state.activeTab)) {
+        renderDetailTab(state.activeTab, state.snapshot);
+      }
+    });
+  }
+  hydrateCachedSnapshot();
   fetchTelemetry(true);
   fetchProxyStatus(true, false);
   setInterval(() => {
